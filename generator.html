@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator QR Code Siswa</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin: 10px 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background: #2196F3;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #0b7dda;
+        }
+        #qrcode {
+            margin: 20px 0;
+            text-align: center;
+        }
+        .student-card {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎫 Generator QR Code Siswa</h1>
+    
+    <div class="form-group">
+        <label for="nama">Nama Siswa:</label>
+        <input type="text" id="nama" placeholder="Masukkan nama lengkap">
+    </div>
+    
+    <div class="form-group">
+        <label for="kelas">Kelas:</label>
+        <input type="text" id="kelas" placeholder="Contoh: X IPA 1">
+    </div>
+    
+    <div class="form-group">
+        <label for="nis">NIS:</label>
+        <input type="text" id="nis" placeholder="Nomor Induk Siswa">
+    </div>
+    
+    <button onclick="generateQR()">Generate QR Code</button>
+    <button onclick="printQR()">Cetak QR Code</button>
+    <button onclick="clearAll()">Hapus</button>
+    
+    <div id="qrcode"></div>
+    
+    <script>
+        function generateQR() {
+            const nama = document.getElementById('nama').value;
+            const kelas = document.getElementById('kelas').value;
+            const nis = document.getElementById('nis').value;
+            
+            if (!nama || !kelas || !nis) {
+                alert('Harap lengkapi semua data!');
+                return;
+            }
+            
+            const data = {
+                nama: nama,
+                kelas: kelas,
+                nis: nis
+            };
+            
+            const jsonString = JSON.stringify(data);
+            
+            // Clear previous QR
+            document.getElementById('qrcode').innerHTML = '';
+            
+            // Generate new QR
+            QRCode.toCanvas(document.getElementById('qrcode'), jsonString, 
+                { width: 200, margin: 1 }, function (error) {
+                    if (error) console.error(error);
+                    
+                    // Tambahkan info siswa di bawah QR
+                    const infoDiv = document.createElement('div');
+                    infoDiv.className = 'student-card';
+                    infoDiv.innerHTML = `
+                        <h3>${nama}</h3>
+                        <p><strong>Kelas:</strong> ${kelas}</p>
+                        <p><strong>NIS:</strong> ${nis}</p>
+                        <p><small>Scan QR code untuk absensi</small></p>
+                    `;
+                    document.getElementById('qrcode').appendChild(infoDiv);
+                }
+            );
+        }
+        
+        function printQR() {
+            window.print();
+        }
+        
+        function clearAll() {
+            document.getElementById('nama').value = '';
+            document.getElementById('kelas').value = '';
+            document.getElementById('nis').value = '';
+            document.getElementById('qrcode').innerHTML = '';
+        }
+    </script>
+</body>
+</html>
